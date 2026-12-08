@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, Music2, Radio } from "lucide-react";
+import { arrayMove } from "@dnd-kit/sortable";
+import { Music2, Radio } from "lucide-react";
+import { toast } from "sonner";
 import { NowPlayingDeck } from "@/components/music/NowPlayingDeck";
 import { QueuePanel } from "@/components/music/QueuePanel";
 import { StatusDot } from "@/components/ui/StatusDot";
@@ -18,19 +20,8 @@ export default function MusicPlayerPage() {
   const [volume, setVolume] = useState(80);
   const [progress, setProgress] = useState(45);
   const [newTrackInput, setNewTrackInput] = useState("");
-  const [consoleNotice, setConsoleNotice] = useState<string | null>(null);
 
   const currentTrack = playlist[currentIndex] ?? playlist[0];
-
-  const announce = (msg: string) => {
-    setConsoleNotice(msg);
-  };
-
-  useEffect(() => {
-    if (!consoleNotice) return;
-    const timer = setTimeout(() => setConsoleNotice(null), 2800);
-    return () => clearTimeout(timer);
-  }, [consoleNotice]);
 
   useEffect(() => {
     if (!isPlaying || playlist.length === 0) return;
@@ -56,33 +47,44 @@ export default function MusicPlayerPage() {
     if (playlist.length === 0) return;
     setCurrentIndex((prev) => (prev + 1) % playlist.length);
     setProgress(0);
-    announce("Cued next track");
+    toast.success("Cued next track");
   };
 
   const handleSkipPrev = () => {
     if (playlist.length === 0) return;
     setCurrentIndex((prev) => (prev - 1 + playlist.length) % playlist.length);
     setProgress(0);
-    announce("Cued previous track");
+    toast.success("Cued previous track");
   };
 
   const handleSelectTrack = (index: number) => {
     setCurrentIndex(index);
     setProgress(0);
     setIsPlaying(true);
-    announce(`Cued ${playlist[index]?.title ?? "track"}`);
+    toast.success(`Cued ${playlist[index]?.title ?? "track"}`);
   };
 
   const handleMoveTrack = (index: number, direction: "up" | "down") => {
     const target = direction === "up" ? index - 1 : index + 1;
     if (target < 0 || target >= playlist.length) return;
-    setPlaylist((prev) => {
-      const next = [...prev];
-      [next[index], next[target]] = [next[target], next[index]];
-      return next;
-    });
+    setPlaylist((prev) => arrayMove(prev, index, target));
     if (currentIndex === index) setCurrentIndex(target);
     else if (currentIndex === target) setCurrentIndex(index);
+  };
+
+  const handleReorderTracks = (activeId: string, overId: string) => {
+    const oldIndex = playlist.findIndex((t) => t.id === activeId);
+    const newIndex = playlist.findIndex((t) => t.id === overId);
+    if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
+
+    const currentTrackId = playlist[currentIndex]?.id;
+    const reordered = arrayMove(playlist, oldIndex, newIndex);
+    setPlaylist(reordered);
+
+    if (currentTrackId) {
+      const nextCurrentIndex = reordered.findIndex((t) => t.id === currentTrackId);
+      if (nextCurrentIndex !== -1) setCurrentIndex(nextCurrentIndex);
+    }
   };
 
   const handleRemoveTrack = (id: string) => {
@@ -92,7 +94,7 @@ export default function MusicPlayerPage() {
     if (removedIdx < currentIndex) {
       setCurrentIndex((idx) => Math.max(0, idx - 1));
     }
-    announce("Removed track from queue");
+    toast.success("Track removed from queue");
   };
 
   const handleAddTrack = () => {
@@ -106,7 +108,7 @@ export default function MusicPlayerPage() {
     };
     setPlaylist((prev) => [...prev, newTrack]);
     setNewTrackInput("");
-    announce(`Queued ${newTrack.title}`);
+    toast.success(`Queued ${newTrack.title}`);
   };
 
   return (
@@ -126,29 +128,16 @@ export default function MusicPlayerPage() {
           </p>
         </div>
 
-        {/* Recessed Node Health & Console Readout */}
-        <div className="flex flex-wrap items-center gap-3">
-          {consoleNotice && (
-            <div
-              role="status"
-              aria-live="polite"
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-brand-teal/10 border border-brand-teal/30 text-brand-teal font-mono text-xs"
-            >
-              <CheckCircle2 size={14} aria-hidden="true" />
-              <span>{consoleNotice}</span>
+        {/* Recessed Node Telemetry */}
+        <div className="rounded-xl bg-card-subtle border border-surface-border px-4 py-2.5 flex items-center gap-3 self-start lg:self-auto">
+          <Radio size={16} className="text-brand-teal" aria-hidden="true" />
+          <div className="text-xs font-mono">
+            <div className="flex items-center gap-1.5 text-content-secondary">
+              <StatusDot on={true} />
+              <span>NODE-01 · ONLINE</span>
             </div>
-          )}
-
-          <div className="rounded-xl bg-card-subtle border border-surface-border px-4 py-2.5 flex items-center gap-3">
-            <Radio size={16} className="text-brand-teal" aria-hidden="true" />
-            <div className="text-xs font-mono">
-              <div className="flex items-center gap-1.5 text-content-secondary">
-                <StatusDot on={true} />
-                <span>NODE-01 · ONLINE</span>
-              </div>
-              <div className="text-brand-teal font-semibold tabular-nums mt-0.5">
-                12ms · 44.1kHz · Opus
-              </div>
+            <div className="text-brand-teal font-semibold tabular-nums mt-0.5">
+              12ms · 44.1kHz · Opus
             </div>
           </div>
         </div>
@@ -168,12 +157,14 @@ export default function MusicPlayerPage() {
           onSkipPrev={handleSkipPrev}
           onSkipNext={handleSkipNext}
           onToggleLoop={() => {
-            setIsLooping((prev) => !prev);
-            announce(!isLooping ? "Repeat enabled" : "Repeat disabled");
+            const next = !isLooping;
+            setIsLooping(next);
+            toast.success(next ? "Repeat enabled" : "Repeat disabled");
           }}
           onToggleShuffle={() => {
-            setIsShuffled((prev) => !prev);
-            announce(!isShuffled ? "Shuffle enabled" : "Shuffle disabled");
+            const next = !isShuffled;
+            setIsShuffled(next);
+            toast.success(next ? "Shuffle enabled" : "Shuffle disabled");
           }}
           onToggleMute={() => setIsMuted((prev) => !prev)}
           onVolumeChange={(nextVol) => {
@@ -191,6 +182,7 @@ export default function MusicPlayerPage() {
           onAddTrack={handleAddTrack}
           onSelectTrack={handleSelectTrack}
           onMoveTrack={handleMoveTrack}
+          onReorderTracks={handleReorderTracks}
           onRemoveTrack={handleRemoveTrack}
         />
       </div>

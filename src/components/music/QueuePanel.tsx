@@ -1,10 +1,24 @@
 "use client";
 
 import React from "react";
-import { ArrowDown, ArrowUp, ListMusic, Plus, Trash2 } from "lucide-react";
+import {
+  DndContext,
+  DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { ListMusic, Plus } from "lucide-react";
 import { MusicTrack } from "@/types/dashboard";
+import { SortableTrackRow } from "@/components/music/SortableTrackRow";
 import { getQueueTotalDuration } from "@/lib/music-utils";
-import { cn } from "@/lib/utils";
 
 export interface Props {
   playlist: MusicTrack[];
@@ -14,6 +28,7 @@ export interface Props {
   onAddTrack: () => void;
   onSelectTrack: (index: number) => void;
   onMoveTrack: (index: number, direction: "up" | "down") => void;
+  onReorderTracks: (activeId: string, overId: string) => void;
   onRemoveTrack: (id: string) => void;
 }
 
@@ -25,9 +40,21 @@ export function QueuePanel({
   onAddTrack,
   onSelectTrack,
   onMoveTrack,
+  onReorderTracks,
   onRemoveTrack,
 }: Props) {
   const totalRuntime = getQueueTotalDuration(playlist);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (over && active.id !== over.id) {
+      onReorderTracks(String(active.id), String(over.id));
+    }
+  };
 
   return (
     <section
@@ -46,7 +73,7 @@ export function QueuePanel({
         </div>
 
         <span className="text-xs font-mono text-content-tertiary">
-          Select to cue · Reorder or remove
+          Drag handle to reorder · Click to cue
         </span>
       </div>
 
@@ -68,7 +95,7 @@ export function QueuePanel({
         />
         <button
           type="submit"
-          className="px-4 py-2.5 rounded-xl bg-brand-amber text-background font-heading font-semibold text-xs flex items-center gap-1.5 hover:brightness-110 transition-all active:scale-95 shrink-0"
+          className="px-4 py-2.5 rounded-xl bg-brand-amber text-background font-heading font-semibold text-xs flex items-center gap-1.5 hover:brightness-110 emil-press shrink-0"
         >
           <Plus size={14} />
           Queue
@@ -86,86 +113,31 @@ export function QueuePanel({
           </p>
         </div>
       ) : (
-        <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
-          {playlist.map((track, index) => {
-            const isCurrent = index === currentIndex;
-            const slotNumber = String(index + 1).padStart(2, "0");
-
-            return (
-              <div
-                key={track.id}
-                className={cn(
-                  "px-3.5 py-3 rounded-xl flex items-center justify-between gap-3 border transition-colors",
-                  isCurrent
-                    ? "bg-brand-amber/10 border-brand-amber/35"
-                    : "bg-card-subtle/70 border-surface-subtleBorder hover:border-surface-border hover:bg-card-hover/60"
-                )}
-              >
-                <button
-                  type="button"
-                  onClick={() => onSelectTrack(index)}
-                  className="flex items-center gap-3 min-w-0 flex-1 text-left"
-                >
-                  <span
-                    className={cn(
-                      "font-mono text-xs tabular-nums w-6 shrink-0 font-semibold",
-                      isCurrent ? "text-brand-amber" : "text-content-tertiary"
-                    )}
-                  >
-                    {slotNumber}
-                  </span>
-                  <div className="min-w-0">
-                    <div
-                      className={cn(
-                        "text-xs font-heading font-semibold truncate",
-                        isCurrent ? "text-brand-amber" : "text-content-primary"
-                      )}
-                    >
-                      {track.title}
-                    </div>
-                    <div className="text-xs text-content-secondary font-sans truncate">
-                      {track.artist} · @{track.requestedBy}
-                    </div>
-                  </div>
-                </button>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="font-mono text-xs tabular-nums text-content-secondary mr-1.5">
-                    {track.duration}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onMoveTrack(index, "up")}
-                    disabled={index === 0}
-                    aria-label={`Move ${track.title} up`}
-                    className="p-1.5 rounded-md text-content-tertiary hover:text-content-primary hover:bg-surface disabled:opacity-30 disabled:pointer-events-none transition-colors"
-                  >
-                    <ArrowUp size={13} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onMoveTrack(index, "down")}
-                    disabled={index === playlist.length - 1}
-                    aria-label={`Move ${track.title} down`}
-                    className="p-1.5 rounded-md text-content-tertiary hover:text-content-primary hover:bg-surface disabled:opacity-30 disabled:pointer-events-none transition-colors"
-                  >
-                    <ArrowDown size={13} />
-                  </button>
-                  {!isCurrent && (
-                    <button
-                      type="button"
-                      onClick={() => onRemoveTrack(track.id)}
-                      aria-label={`Remove ${track.title}`}
-                      className="p-1.5 rounded-md text-content-tertiary hover:text-brand-red hover:bg-brand-red/10 transition-colors"
-                    >
-                      <Trash2 size={13} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext
+            items={playlist.map((t) => t.id)}
+            strategy={verticalListSortingStrategy}
+          >
+            <div className="space-y-1.5 max-h-96 overflow-y-auto pr-1">
+              {playlist.map((track, index) => (
+                <SortableTrackRow
+                  key={track.id}
+                  track={track}
+                  index={index}
+                  totalCount={playlist.length}
+                  isCurrent={index === currentIndex}
+                  onSelect={() => onSelectTrack(index)}
+                  onMove={(dir) => onMoveTrack(index, dir)}
+                  onRemove={() => onRemoveTrack(track.id)}
+                />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
       )}
     </section>
   );

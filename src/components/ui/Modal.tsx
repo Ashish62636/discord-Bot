@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useId, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,8 @@ export interface ModalProps {
   maxWidth?: "sm" | "md" | "lg" | "xl";
 }
 
+const EXIT_DURATION_MS = 160;
+
 export const Modal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
@@ -19,6 +21,26 @@ export const Modal: React.FC<ModalProps> = ({
   children,
   maxWidth = "md",
 }) => {
+  const titleId = useId();
+  const [shouldRender, setShouldRender] = useState(isOpen);
+  const [isVisible, setIsVisible] = useState(isOpen);
+
+  useEffect(() => {
+    if (isOpen) {
+      setShouldRender(true);
+      const raf = requestAnimationFrame(() => {
+        setIsVisible(true);
+      });
+      return () => cancelAnimationFrame(raf);
+    }
+
+    setIsVisible(false);
+    const timer = setTimeout(() => {
+      setShouldRender(false);
+    }, EXIT_DURATION_MS);
+    return () => clearTimeout(timer);
+  }, [isOpen]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -33,7 +55,7 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
+  if (!shouldRender) return null;
 
   const maxWidthClasses = {
     sm: "max-w-sm",
@@ -43,26 +65,37 @@ export const Modal: React.FC<ModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm animate-in fade-in duration-200">
+    <div
+      data-state={isVisible ? "open" : "closed"}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm"
+    >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        data-state={isVisible ? "open" : "closed"}
         className={cn(
-          "w-full rounded-xl obsidian-panel p-6 shadow-2xl flex flex-col gap-4 animate-in zoom-in-95 duration-200",
+          "modal-panel w-full rounded-xl obsidian-panel p-6 shadow-2xl flex flex-col gap-4",
           maxWidthClasses[maxWidth]
         )}
       >
         <div className="flex items-center justify-between border-b border-surface-border pb-3">
-          <h2 className="text-lg font-semibold font-heading text-content-primary">
+          <h2 id={titleId} className="text-lg font-semibold font-heading text-content-primary">
             {title}
           </h2>
           <button
+            type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1 rounded-lg text-content-secondary hover:text-content-primary hover:bg-surface transition-colors"
+            className="p-1.5 rounded-lg text-content-secondary hover:text-content-primary hover:bg-surface emil-press focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-amber"
           >
             <X size={18} />
           </button>
         </div>
-        <div className="overflow-y-auto max-h-[80vh]">{children}</div>
+        <div className="modal-body overflow-y-auto">{children}</div>
       </div>
     </div>
   );

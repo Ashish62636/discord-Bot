@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Gift, Plus, Trophy, Clock, CheckCircle2, Users, Sparkles } from "lucide-react";
+import { Gift, Plus, Trophy, Clock, Users, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { MOCK_GIVEAWAYS } from "@/lib/mock-data";
@@ -12,18 +13,12 @@ export default function GiveawaysPage() {
   const [giveaways, setGiveaways] = useState<GiveawayItem[]>(MOCK_GIVEAWAYS);
   const [tab, setTab] = useState<"active" | "ended">("active");
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // New Giveaway Form State
   const [newPrize, setNewPrize] = useState("Discord Nitro (1 Month)");
   const [newChannel, setNewChannel] = useState("#giveaways");
   const [newWinnersCount, setNewWinnersCount] = useState(1);
   const [newDuration, setNewDuration] = useState("24 Hours");
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
 
   const activeGiveaways = giveaways.filter((g) => g.status === "active");
   const endedGiveaways = giveaways.filter((g) => g.status === "ended");
@@ -34,7 +29,7 @@ export default function GiveawaysPage() {
         g.id === id ? { ...g, entriesCount: g.entriesCount + 1 } : g
       )
     );
-    showToast("Successfully entered giveaway! Entry recorded.");
+    toast.success("Successfully entered giveaway! Entry recorded.");
   };
 
   const handleCreateGiveaway = () => {
@@ -50,19 +45,11 @@ export default function GiveawaysPage() {
     };
     setGiveaways([created, ...giveaways]);
     setShowCreateModal(false);
-    showToast(`New giveaway created for ${newPrize}!`);
+    toast.success(`New giveaway created for ${newPrize}!`);
   };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-brand-teal/30 text-brand-teal px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 font-mono text-xs animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 size={16} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl obsidian-panel px-5 py-5">
         <div>

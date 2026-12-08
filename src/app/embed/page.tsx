@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Send, CheckCircle2, Code2, Sparkles } from "lucide-react";
+import { Send, Code2, Sparkles } from "lucide-react";
+import { toast } from "sonner";
 import { Toggle } from "@/components/ui/Toggle";
 import { DiscordEmbedPreview } from "@/components/dashboard/DiscordEmbedPreview";
 import { EmbedFormState } from "@/types/dashboard";
@@ -20,27 +21,16 @@ export default function EmbedBuilderPage() {
     channel: "announcements",
   });
 
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
   const update = (k: keyof EmbedFormState, v: string | boolean) => {
     setForm((f) => ({ ...f, [k]: v }));
   };
 
   const handleSend = () => {
-    setToastMessage(`Embed successfully published to #${form.channel}!`);
-    setTimeout(() => setToastMessage(null), 3500);
+    toast.success(`Embed published to #${form.channel}`);
   };
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-brand-teal/30 text-brand-teal px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 font-mono text-xs animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 size={16} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Page Header */}
       <div className="rounded-2xl obsidian-panel px-5 py-5">
         <h1 className="text-xl sm:text-2xl font-bold font-heading text-content-primary flex items-center gap-2">

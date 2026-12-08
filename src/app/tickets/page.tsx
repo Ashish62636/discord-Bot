@@ -4,10 +4,10 @@ import React, { useState } from "react";
 import {
   Ticket,
   Eye,
-  CheckCircle2,
   UserCheck,
   Lock,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/Badge";
 import { Modal } from "@/components/ui/Modal";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
@@ -32,12 +32,6 @@ export default function TicketsPage() {
   );
   const [selectedTicket, setSelectedTicket] = useState<TicketApi | null>(null);
   const [replyInput, setReplyInput] = useState("");
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
 
   const ticketsList = tickets ?? [];
 
@@ -47,12 +41,12 @@ export default function TicketsPage() {
 
   const handleClaim = async (id: string) => {
     await claimTicket(id);
-    showToast(`Ticket claimed by @radiantpeak`);
+    toast.success("Ticket claimed by @radiantpeak");
   };
 
   const handleClose = async (id: string) => {
     await closeTicket(id);
-    showToast(`Ticket has been closed`);
+    toast.success("Ticket has been closed");
     if (selectedTicket?.id === id) {
       setSelectedTicket((prev) =>
         prev ? { ...prev, status: "closed" } : null
@@ -62,7 +56,7 @@ export default function TicketsPage() {
 
   const handleSendReply = () => {
     if (!replyInput.trim() || !selectedTicket) return;
-    showToast(`Staff response posted to Ticket #${selectedTicket.id.slice(0, 6)}`);
+    toast.success(`Staff response posted to Ticket #${selectedTicket.id.slice(0, 6)}`);
     setReplyInput("");
   };
 
@@ -74,14 +68,6 @@ export default function TicketsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-brand-teal/30 text-brand-teal px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 font-mono text-xs animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 size={16} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Fallback Banner */}
       {(error || isFallback) && (
         <ErrorBanner

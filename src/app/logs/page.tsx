@@ -9,9 +9,9 @@ import {
   Lock,
   KeyRound,
   Download,
-  CheckCircle2,
   ChevronDown,
 } from "lucide-react";
+import { toast } from "sonner";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { TableRowSkeleton } from "@/components/ui/Skeletons";
 import {
@@ -30,30 +30,24 @@ export default function LogsPage() {
   const [search, setSearch] = useState("");
   const [unlockedConfessions, setUnlockedConfessions] = useState(false);
   const [pinInput, setPinInput] = useState("");
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // Live hooks — search is passed as a dependency so re-fetches on change
   const modLogs = useModLogs(search);
   const activityLogs = useActivityLogs(search);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
   const handleUnlockConfessions = () => {
     if (pinInput === "1337" || pinInput.length >= 4) {
       setUnlockedConfessions(true);
-      showToast("Security Clearance Granted: Confession Logs Unlocked");
+      toast.success("Security clearance granted: confession logs unlocked");
     } else {
-      showToast(
-        "Invalid Security PIN. Enter 1337 or any 4 digits to simulate."
+      toast.error(
+        "Invalid security PIN. Enter 1337 or any 4 digits to simulate."
       );
     }
   };
 
   const handleExportLogs = () => {
-    showToast(`Exported ${tab} logs to file!`);
+    toast.success(`Exported ${tab} logs to file`);
   };
 
   function severityColor(s: string) {
@@ -70,14 +64,6 @@ export default function LogsPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-brand-teal/30 text-brand-teal px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 font-mono text-xs animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 size={16} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Fallback Banner */}
       {tab !== "confessions" && (activeState.error || activeState.isFallback) && (
         <ErrorBanner

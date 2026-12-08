@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Trash2, Hash, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { Plus, Trash2, Hash, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
 import { Toggle } from "@/components/ui/Toggle";
 import { Modal } from "@/components/ui/Modal";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
@@ -31,26 +32,20 @@ export default function AutoModPage() {
   ]);
   const [newChannelInput, setNewChannelInput] = useState("");
   const [showAddModal, setShowAddModal] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   // New Rule Form state
   const [newTrigger, setNewTrigger] = useState("Spam");
   const [newThreshold, setNewThreshold] = useState("5 msgs / 3s");
   const [newAction, setNewAction] = useState("Mute (1h)");
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
-  };
-
   const handleToggleRule = async (id: string) => {
     await toggleRule(id);
-    showToast("Auto-mod rule updated!");
+    toast.success("Auto-mod rule updated!");
   };
 
   const handleDeleteRule = async (id: string) => {
     await deleteRule(id);
-    showToast("Rule removed successfully");
+    toast.success("Rule removed successfully");
   };
 
   const handleAddRule = async () => {
@@ -60,7 +55,7 @@ export default function AutoModPage() {
       action: newAction,
     });
     setShowAddModal(false);
-    showToast("New auto-mod rule created!");
+    toast.success("New auto-mod rule created!");
   };
 
   const addExemptChannel = () => {
@@ -70,12 +65,12 @@ export default function AutoModPage() {
       setExemptChannels([...exemptChannels, cleaned]);
     }
     setNewChannelInput("");
-    showToast(`Added #${cleaned} to exempt channels`);
+    toast.success(`Added #${cleaned} to exempt channels`);
   };
 
   const removeExemptChannel = (ch: string) => {
     setExemptChannels(exemptChannels.filter((c) => c !== ch));
-    showToast(`Removed #${ch} from exempt channels`);
+    toast.success(`Removed #${ch} from exempt channels`);
   };
 
   const rulesList = rules ?? [];
@@ -83,14 +78,6 @@ export default function AutoModPage() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
-      {/* Notification Toast */}
-      {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-card border border-brand-teal/30 text-brand-teal px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 font-mono text-xs animate-in slide-in-from-bottom duration-200">
-          <CheckCircle2 size={16} />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
       {/* Fallback banner */}
       {isFallback && (
         <ErrorBanner

@@ -15,11 +15,11 @@ import { cn, formatNumber } from "@/lib/utils";
 
 type ModuleFilter = "all" | "active" | "standby";
 
-/** Hex colors matching tailwind.config.ts Obsidian Cyan tokens for Recharts SVG strokes */
+/** Hex colors matching tailwind.config.ts Navy / Alpenglow Pink tokens for Recharts SVG strokes */
 const TELEMETRY_COLORS = {
-  cyan: "#36D9C0",
+  alpenglow: "#F57E6F",
   teal: "#5BE38B",
-  red: "#FF647C",
+  red: "#FF5277",
   purple: "#9381FF",
 } as const;
 
@@ -182,7 +182,7 @@ export default function OverviewPage() {
                 positive={true}
                 trend="up"
                 accent="cyan"
-                color={TELEMETRY_COLORS.cyan}
+                color={TELEMETRY_COLORS.alpenglow}
                 icon={<Users size={14} />}
                 sub="Total tracked members"
                 comparisonLabel="vs last 7d"

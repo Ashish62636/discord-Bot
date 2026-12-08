@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { Toaster } from "sonner";
 import { inter, spaceGrotesk, jetbrainsMono } from "@/lib/fonts";
 import { NavigationRail } from "@/components/layout/NavigationRail";
 import { TopHeader } from "@/components/layout/TopHeader";
@@ -43,12 +44,26 @@ export default function RootLayout({
             {/* Main Area */}
             <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
               <TopHeader onOpenMobileNav={() => setMobileNavOpen(true)} />
-              <main className="flex-1 overflow-y-auto bg-[linear-gradient(rgba(120,150,215,.035)_1px,transparent_1px),linear-gradient(90deg,rgba(120,150,215,.035)_1px,transparent_1px),radial-gradient(circle_at_78%_-12%,rgba(147,129,255,.14),transparent_28rem)] bg-[size:28px_28px,28px_28px,auto] bg-background flex flex-col">
+              <main className="flex-1 overflow-y-auto bg-[linear-gradient(rgba(181,206,230,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(181,206,230,.04)_1px,transparent_1px),radial-gradient(circle_at_78%_-12%,rgba(245,126,111,.12),transparent_28rem)] bg-[size:28px_28px,28px_28px,auto] bg-background flex flex-col">
                 {children}
               </main>
             </div>
           </div>
         </GuildProvider>
+        <Toaster
+          theme="dark"
+          position="bottom-right"
+          richColors
+          toastOptions={{
+            style: {
+              background: "#12203b",
+              border: "1px solid rgba(181, 206, 230, 0.18)",
+              color: "#eef5fc",
+              fontFamily: "var(--font-jetbrains-mono), monospace",
+              fontSize: "12px",
+            },
+          }}
+        />
       </body>
     </html>
   );

@@ -28,7 +28,7 @@ function getActivityIcon(type: ActivityLogItem["type"]) {
 export const ActivityFeed: React.FC<ActivityFeedProps> = ({ activities }) => {
   return (
     <div className="rounded-xl overflow-hidden obsidian-panel">
-      <div className="px-4 py-3 border-b border-surface-border flex items-center justify-between bg-[#0f172b]">
+      <div className="px-4 py-3 border-b border-surface-border flex items-center justify-between bg-card-subtle">
         <h2 className="text-xs uppercase tracking-widest font-heading font-semibold text-content-secondary">
           Recent Activity
         </h2>

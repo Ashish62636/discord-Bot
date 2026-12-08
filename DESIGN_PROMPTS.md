@@ -1,6 +1,6 @@
 # BotHQ — All-in-One Design & Motion Skill Prompts
 
-A ready-to-copy prompt playbook for every installed UI, design engineering, and animation skill in [`.agents/skills/`](.agents/skills) — tailored directly to the **BotHQ** (`Obsidian Cyan`) Next.js dashboard.
+A ready-to-copy prompt playbook for every installed UI, design engineering, and animation skill in [`.agents/skills/`](.agents/skills) — tailored directly to the **BotHQ** (`Navy #162644` · `Cloud Grey #B5CEE6` · `Alpenglow Pink #F57E6F`) Next.js dashboard.
 
 > **Tip:** Start a **new chat** after installing new skills so Antigravity loads all `SKILL.md` files (especially `ask-emil`, `learn-taste`, `pick-ui-library`, `prototype`, and `review-animations`, which are explicitly invoked by name).
 
@@ -23,7 +23,7 @@ A ready-to-copy prompt playbook for every installed UI, design engineering, and 
 Use when reshaping a page so it feels distinctive instead of templated.
 
 ```text
-Use the frontend-design skill to review and elevate the visual hierarchy, typography, and Obsidian Cyan surface depth of src/app/page.tsx (Overview), src/components/dashboard/StatCard.tsx, and src/components/dashboard/ModuleCard.tsx without breaking our Tailwind design tokens in tailwind.config.ts.
+Use the frontend-design skill to review and elevate the visual hierarchy, typography, and Navy / Cloud Grey / Alpenglow Pink surface depth of src/app/page.tsx (Overview), src/components/dashboard/StatCard.tsx, and src/components/dashboard/ModuleCard.tsx without breaking our Tailwind design tokens in tailwind.config.ts.
 ```
 
 ```text
@@ -70,7 +70,7 @@ Use pick-ui-library to recommend the best lightweight React/Next.js libraries fo
 Use if you replace the custom `toastMessage` state across pages with a shared Sonner `<Toaster />`.
 
 ```text
-Use ask-sonner to wire a unified dark-themed Sonner Toaster in src/app/layout.tsx matching our Obsidian Cyan palette (#0b1020 / #36D9C0), and replace the local toastMessage timers in automod, tickets, logs, embed, giveaways, and music pages.
+Use ask-sonner to wire a unified dark-themed Sonner Toaster in src/app/layout.tsx matching our Navy / Cloud Grey / Alpenglow Pink palette (#162644 / #B5CEE6 / #F57E6F), and replace the local toastMessage timers in automod, tickets, logs, embed, giveaways, and music pages.
 ```
 
 ---
@@ -216,7 +216,7 @@ Replace `<PAGE_PATH>` with any page (e.g., `src/app/tickets/page.tsx`):
 
 ```text
 Run a complete design-engineering pass on <PAGE_PATH>:
-1. Use frontend-design and emil-design-eng to sharpen visual hierarchy, contrast, spacing, hover/press states, and modal/filter ergonomics within our Obsidian Cyan theme.
+1. Use frontend-design and emil-design-eng to sharpen visual hierarchy, contrast, spacing, hover/press states, and modal/filter ergonomics within our Navy (#162644), Cloud Grey (#B5CEE6), and Alpenglow Pink (#F57E6F) theme.
 2. Use break-ui logic to ensure long Discord usernames, empty states, and extreme counts never overflow or break mobile layouts.
 3. Use animate (and choreograph if elements move together) only where motion adds clarity, keeping transitions composite-only and fast.
 4. Keep all existing API hook wiring intact and verify with npx tsc --noEmit.
